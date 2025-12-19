@@ -1,0 +1,371 @@
+-------------------------------------------------------------------------------------------------------------------------------
+      name:  tb
+       log:  /Users/naikajeanbaptiste/Documents/Eco 726/Project 2/logs/tableVII.log
+  log type:  text
+ opened on:  18 Dec 2025, 23:23:44
+
+. 
+. use "$raw/raw_data.dta", clear
+
+. 
+. 
+. rename v1  age 
+
+. rename v2  ageq
+
+. rename v4  educ
+
+. rename v5  enocent
+
+. rename v6  esocent
+
+. rename v9  lwklywge
+
+. rename v10 married
+
+. rename v11 midatl
+
+. rename v12 mt
+
+. rename v13 neweng
+
+. rename v16 census
+
+. rename v18 qob
+
+. rename v19 race
+
+. rename v20 smsa
+
+. rename v21 soatl
+
+. rename v24 wnocent
+
+. rename v25 wsocent
+
+. rename v27 yob
+
+. 
+. 
+. * verifying the data 
+. keep if census==80
+(247,199 observations deleted)
+
+. assert census==80 
+
+. 
+. replace yob = yob - 1900 if yob >= 1900
+(0 real changes made)
+
+. 
+. keep if inrange(yob, 40, 49)
+(329,509 observations deleted)
+
+. 
+. drop if missing(lwklywge, educ, qob, yob)
+(0 observations deleted)
+
+. 
+. 
+. gen q2 = (qob == 2)
+
+. gen q3 = (qob == 3)
+
+. gen q4 = (qob == 4)
+
+. 
+. gen ageqsq = ageq^2
+
+. 
+. **************** Part 1: Analyzing whether school re-enrollment differs by race
+. 
+. 
+. * Interaction term between race and education
+. gen educ_blk = educ * race
+
+. 
+. * Multiplying quarter dummies and race
+. gen q2_blk = q2 * race
+
+. gen q3_blk = q3 * race
+
+. gen q4_blk = q4 * race
+
+. 
+. * Run regression
+. ivregress 2sls lwklywge ///
+>     (educ educ_blk = q2 q3 q4 q2_blk q3_blk q4_blk) ///
+>     ageq ageqsq race smsa married ///
+>     neweng midatl enocent wnocent soatl esocent wsocent mt ///
+>     i.yob, first
+note: ageqsq omitted because of collinearity.
+note: q4 omitted because of collinearity.
+
+First-stage regressions
+-----------------------
+
+                                                       Number of obs = 486,926
+                                                       F(26, 486899) =  990.75
+                                                       Prob > F      =  0.0000
+                                                       R-squared     =  0.0502
+                                                       Adj R-squared =  0.0502
+                                                       Root MSE      =  2.9045
+
+------------------------------------------------------------------------------
+        educ | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        ageq |  -.1220444   .0164576    -7.42   0.000    -.1543007    -.089788
+      ageqsq |          0  (omitted)
+        race |  -1.322634   .0304806   -43.39   0.000    -1.382375   -1.262893
+        smsa |  -.9163662   .0109563   -83.64   0.000    -.9378402   -.8948922
+     married |  -.0231725   .0106198    -2.18   0.029     -.043987    -.002358
+      neweng |  -.3261665   .0209497   -15.57   0.000    -.3672273   -.2851057
+      midatl |   -.477547    .015754   -30.31   0.000    -.5084243   -.4466697
+     enocent |  -.7987224   .0149369   -53.47   0.000    -.8279983   -.7694465
+     wnocent |  -.4249247   .0189941   -22.37   0.000    -.4621525   -.3876969
+       soatl |  -.8345779   .0154383   -54.06   0.000    -.8648364   -.8043193
+     esocent |  -1.240781   .0201121   -61.69   0.000      -1.2802   -1.201362
+     wsocent |   -.647412   .0176263   -36.73   0.000     -.681959    -.612865
+          mt |  -.0312717   .0216492    -1.44   0.149    -.0737035    .0111601
+             |
+         yob |
+         41  |  -.0272517   .0266917    -1.02   0.307    -.0795665    .0250632
+         42  |    .003155   .0388404     0.08   0.935    -.0729708    .0792809
+         43  |  -.0675529   .0532089    -1.27   0.204    -.1718406    .0367348
+         44  |   -.153079   .0689041    -2.22   0.026    -.2881289   -.0180291
+         45  |  -.1320216   .0847541    -1.56   0.119    -.2981371    .0340938
+         46  |  -.1332861   .1012468    -1.32   0.188    -.3317268    .0651545
+         47  |   -.189904   .1165879    -1.63   0.103    -.4184127    .0386046
+         48  |  -.3400004   .1330468    -2.56   0.011    -.6007679   -.0792329
+         49  |  -.4702186     .14938    -3.15   0.002    -.7629988   -.1774384
+             |
+          q2 |   .0142402   .0110888     1.28   0.199    -.0074935    .0359739
+          q3 |  -.0066141   .0105896    -0.62   0.532    -.0273693    .0141411
+      q2_blk |   .0088239   .0438352     0.20   0.840    -.0770918    .0947396
+      q3_blk |   .1652665   .0423515     3.90   0.000     .0822588    .2482742
+      q4_blk |   .1302525   .0428321     3.04   0.002     .0463029    .2142021
+       _cons |   250.7179   31.92135     7.85   0.000      188.153    313.2827
+------------------------------------------------------------------------------
+
+                                                     Number of obs =   486,926
+                                                     F(26, 486899) = 334500.45
+                                                     Prob > F      =    0.0000
+                                                     R-squared     =    0.9470
+                                                     Adj R-squared =    0.9470
+                                                     Root MSE      =    0.8015
+
+------------------------------------------------------------------------------
+    educ_blk | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        ageq |   .0001787   .0045415     0.04   0.969    -.0087224    .0090798
+      ageqsq |          0  (omitted)
+        race |    12.2593   .0084111  1457.51   0.000     12.24281    12.27578
+        smsa |  -.0830094   .0030234   -27.46   0.000    -.0889351   -.0770836
+     married |    .042143   .0029305    14.38   0.000     .0363993    .0478868
+      neweng |  -.0519458   .0057811    -8.99   0.000    -.0632765   -.0406151
+      midatl |  -.0549426   .0043473   -12.64   0.000    -.0634632    -.046422
+     enocent |  -.0472172   .0041218   -11.46   0.000    -.0552959   -.0391385
+     wnocent |  -.0365093   .0052414    -6.97   0.000    -.0467824   -.0262363
+       soatl |  -.1258404   .0042602   -29.54   0.000    -.1341902   -.1174905
+     esocent |  -.1174926   .0055499   -21.17   0.000    -.1283704   -.1066149
+     wsocent |  -.0606265    .004864   -12.46   0.000    -.0701597   -.0510932
+          mt |  -.0368373   .0059741    -6.17   0.000    -.0485463   -.0251282
+             |
+         yob |
+         41  |   .0061392   .0073656     0.83   0.405    -.0082971    .0205755
+         42  |   .0209134    .010718     1.95   0.051    -.0000935    .0419204
+         43  |   .0400427    .014683     2.73   0.006     .0112645     .068821
+         44  |    .038005   .0190141     2.00   0.046      .000738    .0752721
+         45  |   .0398757   .0233879     1.70   0.088    -.0059639    .0857152
+         46  |   .0594958   .0279391     2.13   0.033     .0047361    .1142556
+         47  |   .0750126   .0321724     2.33   0.020     .0119556    .1380695
+         48  |   .0686849   .0367143     1.87   0.061     -.003274    .1406437
+         49  |   .0755464   .0412214     1.83   0.067    -.0052463    .1563392
+             |
+          q2 |  -.0002482     .00306    -0.08   0.935    -.0062457    .0057492
+          q3 |   .0003279   .0029222     0.11   0.911    -.0053996    .0060553
+      q2_blk |   .0452134   .0120963     3.74   0.000     .0215049    .0689218
+      q3_blk |   .2199622   .0116869    18.82   0.000     .1970562    .2428682
+      q4_blk |   .2273153   .0118195    19.23   0.000     .2041494    .2504812
+       _cons |  -.3515001     8.8087    -0.04   0.968    -17.61628    16.91328
+------------------------------------------------------------------------------
+
+
+Instrumental variables 2SLS regression            Number of obs   =    486,926
+                                                  Wald chi2(23)   =   31309.99
+                                                  Prob > chi2     =     0.0000
+                                                  R-squared       =          .
+                                                  Root MSE        =     .69511
+
+------------------------------------------------------------------------------
+    lwklywge | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        educ |  -.0728851    .129443    -0.56   0.573    -.3265887    .1808185
+    educ_blk |   .0986248   .0947278     1.04   0.298    -.0870383    .2842879
+        ageq |   .0031486   .0150247     0.21   0.834    -.0262994    .0325965
+      ageqsq |          0  (omitted)
+        race |  -1.587741   1.323966    -1.20   0.230    -4.182666    1.007184
+        smsa |  -.2481624   .1113902    -2.23   0.026    -.4664831   -.0298416
+     married |   .2373778   .0073268    32.40   0.000     .2230176    .2517381
+      neweng |  -.1282261   .0380314    -3.37   0.001    -.2027664   -.0536859
+      midatl |  -.0685673   .0571563    -1.20   0.230    -.1805915     .043457
+     enocent |  -.0522035   .0993364    -0.53   0.599    -.2468993    .1424922
+     wnocent |  -.1195408   .0520305    -2.30   0.022    -.2215186    -.017563
+       soatl |   -.196918   .0971691    -2.03   0.043     -.387366   -.0064701
+     esocent |  -.2637601   .1504531    -1.75   0.080    -.5586427    .0311225
+     wsocent |  -.1330683   .0786747    -1.69   0.091    -.2872679    .0211314
+          mt |   -.067849    .005406   -12.55   0.000    -.0784446   -.0572534
+             |
+         yob |
+         41  |   .0062978   .0068349     0.92   0.357    -.0070984     .019694
+         42  |   .0145795   .0088525     1.65   0.100     -.002771    .0319301
+         43  |   .0117006   .0145816     0.80   0.422    -.0168788    .0402799
+         44  |  -.0111868   .0237707    -0.47   0.638    -.0577765    .0354028
+         45  |  -.0157619   .0237073    -0.66   0.506    -.0622274    .0307036
+         46  |   -.030343   .0270086    -1.12   0.261     -.083279    .0225929
+         47  |  -.0532773   .0341532    -1.56   0.119    -.1202164    .0136617
+         48  |  -.0909098   .0497393    -1.83   0.068     -.188397    .0065774
+         49  |  -.1244287   .0652684    -1.91   0.057    -.2523524    .0034951
+             |
+       _cons |    .720341    30.9018     0.02   0.981    -59.84608    61.28677
+------------------------------------------------------------------------------
+Endogenous: educ educ_blk
+Exogenous:  ageq race smsa married neweng midatl enocent wnocent soatl
+            esocent wsocent mt 41.yob 42.yob 43.yob 44.yob 45.yob 46.yob
+            47.yob 48.yob 49.yob q2 q3 q2_blk q3_blk q4_blk
+
+. estat firststage
+
+  Shea's partial R-squared
+  --------------------------------------------------
+               |     Shea's             Shea's
+      Variable |  partial R-sq.   adj. partial R-sq.
+  -------------+------------------------------------
+          educ |     0.0000             -0.0000
+      educ_blk |     0.0002             0.0001
+  --------------------------------------------------
+
+
+  Minimum eigenvalue statistic = .730598     
+
+  Critical Values                      # of endogenous regressors:    2
+  H0: Instruments are weak             # of excluded instruments:     5
+  ---------------------------------------------------------------------
+                                     |    5%     10%     20%     30%
+  2SLS relative bias                 |  13.97    8.78    5.91    4.79
+  -----------------------------------+---------------------------------
+                                     |   10%     15%     20%     25%
+  2SLS size of nominal 5% Wald test  |  19.45   11.22    8.38    6.89
+  LIML size of nominal 5% Wald test  |   4.32    3.13    2.78    2.60
+  ---------------------------------------------------------------------
+
+
+. eststo race_iv
+
+. 
+. * Test if school returns vary by race
+. test educ_blk
+
+ ( 1)  educ_blk = 0
+
+           chi2(  1) =    1.08
+         Prob > chi2 =    0.2978
+
+. 
+. ssc install coefplot
+checking coefplot consistency and verifying not already installed...
+all files already exist and are up to date.
+
+. * coefficient plot for educ and educ_blk only
+. coefplot race_iv, keep(educ educ_blk) xline(0) ///
+>     xtitle("Estimated return to schooling") ///
+>     ytitle("") ///
+>     rename(educ = "Return to Schooling for Non-Black Workers" ///
+>            educ_blk = "Difference in Return for Black Workers") ///
+>     title("Returns to Schooling by Race (IV Estimates)")
+
+.      graph export FigureII_ex.pdf, replace
+file /Users/naikajeanbaptiste/Documents/ECO 726/Project 2/FigureII_ex.pdf saved as PDF format
+
+. 
+.         
+. * Table Results 
+. 
+. esttab race_iv, ///
+>     b(%9.4f) se(%9.4f) ///
+>     nodepvars nostar nobaselevels noobs alignment(r) ///
+>         stats(N, fmt(%9.0g) labels("Observations")) ///
+>     mtitles("IV with educ × Black") ///
+>     keep(_cons educ educ_blk race smsa married ageq ageqsq) ///
+>     coeflabels(_cons     "Constant" ///
+>                educ      "Years of Education (non-Black)" ///
+>                educ_blk  "Extra return × Black" ///
+>                race      "Black" ///
+>                smsa      "SMSA (1=Center City)" ///
+>                married   "Married(1=Married)" ///
+>                ageq      "Age" ///
+>                ageqsq    "Age-Squared") ///
+>          addnotes("IV estimates use quarter of birth and race interactions as instruments. Standard errors are reported in pa
+> rentheses.")
+
+-------------------------
+                      (1)
+             IV with ed~k
+-------------------------
+Years of E~)      -0.0729
+                 (0.1294)
+
+Extra retu~k       0.0986
+                 (0.0947)
+
+Age                0.0031
+                 (0.0150)
+
+Age-Squared        0.0000
+                      (.)
+
+Black             -1.5877
+                 (1.3240)
+
+SMSA (1=Ce~)      -0.2482
+                 (0.1114)
+
+Married(1=~)       0.2374
+                 (0.0073)
+
+Constant           0.7203
+                (30.9018)
+-------------------------
+Observations       486926
+-------------------------
+Standard errors in parentheses
+IV estimates use quarter of birth and race interactions as instruments. Standard errors are reported in parentheses.
+
+.                            
+.                            
+. 
+. * LaTex file                       
+. esttab race_iv ///
+>     using ///
+>     "$tables/Table VII_Jean-Baptiste.tex", replace ///
+>     b(%9.4f) se(%9.4f) ///
+>     nodepvars nostar nobaselevels noobs alignment(r) ///
+>         stats(N, fmt(%9.0g) labels("Observations")) ///
+>     mtitles("2SLS (QOB Instruments)") ///
+>     keep(_cons educ educ_blk race smsa married ageq ageqsq) ///
+>     coeflabels(_cons     "Constant" ///
+>                educ      "Years of Education (non-Black)" ///
+>                educ_blk  "Extra return × Black" ///
+>                race      "Black" ///
+>                smsa      "SMSA (1=Center City)" ///
+>                married   "Married(1=Married)" ///
+>                ageq      "Age" ///
+>                ageqsq    "Age-Squared") ///
+>           addnotes("IV estimates use quarter of birth and race interactions as instruments. Standard errors are reported in p
+> arentheses.")
+(output written to /Users/naikajeanbaptiste/Documents/Eco 726/Project 2/tables/Table VII_Jean-Baptiste.tex)
+
+.                            
+. 
+end of do-file
+
